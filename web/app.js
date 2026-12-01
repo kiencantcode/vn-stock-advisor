@@ -67,7 +67,7 @@ function drawPlan() {
   else out.push(el("p", {}, "Bắt đầu từ lần mua giả đầu tiên."));
   out.push(el("h2", {}, "Kiểm định quá khứ, mỗi năm"), table(["Cách đầu tư", "2018–2022", "2023–2026", "Giảm nặng nhất 2018–2026"],
     [["Danh sách ổn định, sau phí", "28%", "19%", "−60%"], ["Mua đều 100 mã, chưa trừ phí", "4%", "12%", "−58%"], ["Quỹ E1VFVN30", "1%", "18%", "−48%"], ["Nếu mỗi năm chỉ chọn cách tốt nhất từ quá khứ", "–", "15%", "−62% (2020–2026)"]].map((r) => row(r))),
-    el("p", { class: "notice" }, "Chưa được chứng minh. Cách này được chọn trong 16.800 trường hợp trên toàn bộ dữ liệu, nên 28% và 19% là con số đẹp hơn thực tế. Dòng cuối mới là ước lượng công bằng: 15% mỗi năm trong 2023–2026, thấp hơn quỹ (18%). Năm 2025 và 2026 cách này đều lỗ. Nếu chỉ mua 50 mã giao dịch nhiều nhất thì còn 12%. Số liệu này tính đến 23/11/2026 và không tự đổi; phần kết quả thật ở trên mới tự cập nhật."));
+    el("p", { class: "notice" }, "Chưa được chứng minh. Cách này được chọn trong 16.800 trường hợp trên toàn bộ dữ liệu, nên 28% và 19% là con số đẹp hơn thực tế. Dòng cuối mới là ước lượng công bằng: 15% mỗi năm trong 2023–2026, thấp hơn quỹ (18%). Năm 2025 và 2026 cách này đều lỗ. Tính từ 4/2024 đến 11/2026 chỉ còn khoảng 7,5% mỗi năm (quỹ 14,7%). Nếu chỉ mua 50 mã giao dịch nhiều nhất thì còn 12%. Số liệu này tính đến 23/11/2026 và không tự đổi; phần kết quả thật ở trên mới tự cập nhật."));
   const ag = (v) => v == null ? "–" : String(v);
   out.push(el("h2", {}, "Hạng ổn định, 30 mã đầu"), table(["Hạng", "Mã", "Hạng 1 tuần trước", "Hạng 1 tháng trước", "Giá", "20 phiên qua", "Khoảng 20 phiên tới", "Biến động năm", "Cảnh báo"],
     s.rows.slice(0, 30).map((r) => row([String(r.rank), r.sym, ag(r.ago5), ag(r.ago20), f2(r.price), pc(r.ret20, 1), rng(r), pc(r.vol), r.floor20 >= 3 ? el("span", { class: "sig down" }, "Rủi ro cao") : ""], 2)), 2));
@@ -108,6 +108,7 @@ function drawSig() {
       g.rows.map((r) => row([String(r.rank), r.sym, f2(r.price), ...C.map((k) => ok(r.ok[k])), r.signal ? el("span", { class: "sig up" }, "MUA") : "–"], 2)), 2));
   out.push(el("h2", {}, "Kiểm định quá khứ (mỗi năm, sau phí)"), table(["", "2019–2022", "2023–2026", "Giảm nặng nhất 2019–22", "Giảm nặng nhất 2023–26"],
     [["Tín hiệu MUA/BÁN này", "33%", "16%", "−22%", "−17%"], ["Bản trước (thị trường theo TB 200 phiên, tiền mặt nằm không)", "26%", "9,5%", "−21%", "−20%"], ["Quỹ E1VFVN30", "4,9%", "17,6%", "−42%", "−16%"]].map((r) => row(r))),
+    el("p", { class: "notice" }, "Lưu ý: con số 16% có được phần lớn nhờ năm 2023 và quý 1/2024 (+27%). Tính từ 4/2024 đến 11/2026, tín hiệu chỉ lời khoảng 4,5% mỗi năm, ngang gửi tiết kiệm, trong khi quỹ E1VFVN30 lời 14,7% mỗi năm. Hiện chưa có bằng chứng cách này tốt hơn mua quỹ rồi giữ."),
     el("p", { class: "muted" }, "Khoảng 4 tín hiệu mua mỗi tháng. Bản này chọn trong 16 cách (V7), chỉ 1 cách đạt luật, và có thể chỉ do may: với 15 cách thử, trung bình gần 1 cách đạt dù không cách nào thật sự tốt hơn. Năm 2022 giảm 13% (quỹ −33%); năm 2025 vẫn chỉ +21% (quỹ +54%). Chi tiết: STEADY_REPORT.md, phần V6 và V7."));
   $("sig").replaceChildren(...out);
 }
