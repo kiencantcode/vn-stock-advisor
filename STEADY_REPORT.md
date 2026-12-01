@@ -107,3 +107,31 @@ Plan: [PREREGISTRATION_V7.md](PREREGISTRATION_V7.md). Code: `research/lab_v7.py`
 | E1VFVN30 fund | 4.9% | 17.6% | -42% | | |
 
 Only M4-E passed the rule, so it is now live. With 15 challengers about 0.75 would pass by luck, and the search was shaped by knowing 2025 hurt, so the gain may be smaller in future. 2022: -13% (fund -33%); 2025: +21% (fund +54%). It still does not beat the fund in 2023-26. The signal log restarted with a new id on 27 Nov 2026.
+
+## News test (PREREGISTRATION_NEWS.md)
+
+Data: 260,000 VNDirect news titles tagged with stock codes. The tagged archive only starts in January 2024, so the test runs from April 2024 to 23 Nov 2026 (31 monthly checks). Script: `research/lab_news.py`; results: `research/news_results.json`.
+
+Stage 1, rank correlation with the next 20-session return among the top 100 (partial = after removing the current steady score):
+
+| Measure | Correlation | t | Partial | t partial | Months with news |
+|---|---|---|---|---|---|
+| N1 attention | -0.012 | -0.47 | -0.010 | -0.38 | 77% |
+| N2 insiders buy minus sell | -0.001 | -0.05 | 0.023 | 1.09 | 0.5% |
+| N3 press tone | 0.033 | 2.06 | 0.027 | 1.66 | 51% |
+| N4 earnings surprise | 0.012 | 0.69 | 0.004 | 0.23 | 20% |
+| N5 serious bad news | 0.009 | 0.44 | 0.008 | 0.42 | 4% |
+
+No measure reached t 2.0 on the partial correlation. Press tone came closest: it helps a little on its own, but most of what it says is already in the current score. Insider filings with clear buy or sell words in the title are rare among the top 100 stocks (most are for small stocks).
+
+Stage 2, only the always-run bad-news filter (Apr 2024 to Nov 2026, yearly):
+
+| | Apr 24 to Jun 25 | Jul 25 to Nov 26 | Whole | Worst fall | t vs current |
+|---|---|---|---|---|---|
+| Steady list, current | 27.7% | -7.7% | 7.5% | -27.7% | |
+| Steady, drop bad news | 20.7% | -7.1% | 5.1% | -26.8% | -1.52 |
+| Signal, current | 8.5% | 1.6% | 4.8% | -17.3% | |
+| Signal, no bad news | 11.2% | 1.6% | 6.0% | -17.3% | 0.85 |
+| E1VFVN30 fund | 11.6% | 17.6% | 14.7% | -15.9% | |
+
+**Result: nothing passes; nothing changes.** The bad-news filter helped the signal a little in the first half and changed nothing in the second (t 0.85, well short of 1.65). Over this short period both the steady list and the signal trailed the fund by a wide margin.
