@@ -111,5 +111,5 @@ print(yr.T.to_string())
 win = max((k for k in ok if ok[k]), key=lambda k: res[k]["năm 2019-26"], default=None)
 print("ĐẠT:", [k for k in ok if ok[k]], "CHỌN:", win)
 json.dump({"table": res, "years": {k: {int(y): float(v) for y, v in yr[k].items()} for k in yr}, "pass": ok, "pick": win},
-          open("research/v8_results.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
-pd.to_pickle(ser, "research/v8_series.pkl")
+          open(f"research/v8_results{L.TAG}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+pd.to_pickle(ser, f"research/v8_series{L.TAG}.pkl")

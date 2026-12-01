@@ -132,4 +132,4 @@ print(pd.DataFrame(res).T.to_string())
 pick = {g: max((k for k in ok if ok[k] and k.startswith(g)), key=lambda k: res[k]["năm cả"], default=None) for g in "SG"}
 print("ĐẠT:", [k for k in ok if ok[k]], "CHỌN:", pick)
 json.dump({"stage1": st1, "months": len(months), "table": res, "pass": ok, "pick": pick},
-          open("research/news_results.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+          open(f"research/news_results{L.TAG}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)

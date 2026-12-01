@@ -4,11 +4,12 @@ import numpy as np, pandas as pd, lightgbm as lgb
 from sklearn.linear_model import Ridge
 sys.path.insert(0, ".")
 from advisor import data, features as FT, model, pipeline
-p = pd.read_pickle("data/cache/vnd_px.pkl.gz"); p = p[p.date <= "2026-11-23"]
+TAG = "_full" if os.environ.get("VN_FULL") else ""  # VN_FULL=1: có cả mã đã rời HOSE (research/backfill_hose.py)
+p = pd.read_pickle(f"data/cache/vnd_px{TAG}.pkl.gz"); p = p[p.date <= "2026-11-23"]
 W = lambda k: p.pivot(index="date", columns="code", values=k)
 C = W("adClose"); C = C[C.notna().sum(axis=1) > 100]; VAL, FL = W("nmValue").reindex(C.index), W("floor").reindex(C.index) == "HOSE"
 ix = data.load("VNINDEX", 4900, "auto"); etf = data.load("E1VFVN30", 4900, "auto").set_index("date").close
-OUT = "research/steady_scores.pkl"
+OUT = f"research/steady_scores{TAG}.pkl"
 if not os.path.exists(OUT):
     rk = VAL.rolling(60, min_periods=40).median().where(FL).rank(axis=1, ascending=False).where(C.notna().cumsum() >= 250)
     ever = rk.columns[(rk <= 100).any()]; fr = {}

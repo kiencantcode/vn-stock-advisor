@@ -6,7 +6,7 @@ sys.path[:0] = [".", "research"]
 from advisor import features as FT
 import lab_steady as L
 
-OUT = "research/v5_scores.pkl"
+OUT = f"research/v5_scores{L.TAG}.pkl"
 VOL = "v_up20 v_shock v_trend v_pvcorr v_clv v_wret".split()
 FOR = "f_net5 f_net20 f_net60 f_share20 f_room f_own20".split()
 FUN = "k_ep k_bp k_sp k_size k_roe k_eg250 k_eg63 k_sg250".split()
