@@ -135,3 +135,24 @@ Stage 2, only the always-run bad-news filter (Apr 2024 to Nov 2026, yearly):
 | E1VFVN30 fund | 11.6% | 17.6% | 14.7% | -15.9% | |
 
 **Result: nothing passes; nothing changes.** The bad-news filter helped the signal a little in the first half and changed nothing in the second (t 0.85, well short of 1.65). Over this short period both the steady list and the signal trailed the fund by a wide margin.
+
+## V8: medium-term strategies against holding the fund (PREREGISTRATION_V8.md)
+
+18 challengers, top 100 stocks, 10 held, monthly review, 0.4% cost; script `research/lab_v8.py`, results `research/v8_results.json`. Yearly return and worst fall:
+
+| | 2019-22 | 2023-26 | Apr 24 to Nov 26 | 2019-26 | Worst fall | t vs fund |
+|---|---|---|---|---|---|---|
+| **Fund, buy and hold** | 4.9% | 17.6% | 14.7% | 11.0% | -42% | |
+| Value + momentum (VM) | 16.9% | 20.9% | 13.5% | 18.9% | -62% | 1.33 |
+| Value (VAL) | 16.4% | 23.9% | 11.1% | 20.0% | -59% | 1.43 |
+| Model score (MOD) | 32.2% | 14.0% | 2.9% | 22.9% | -57% | 1.61 |
+| Momentum (MOM) | 5.8% | 13.1% | 6.5% | 9.3% | -63% | 0.11 |
+| Quality (QUA) | -0.3% | 7.7% | -6.3% | 3.6% | -53% | -0.76 |
+| Low volatility (LV) | 9.4% | 7.6% | 7.8% | 8.5% | -31% | -0.63 |
+| QVM | 15.9% | 15.1% | 1.8% | 15.5% | -61% | 0.94 |
+| VM with market filter | 33.0% | 7.2% | 1.9% | 19.6% | -24% | 1.04 |
+| Fund with market filter (F-M4) | 14.3% | 12.0% | 10.0% | 13.2% | -16% | 0.21 |
+| Fund above 200-session average (F-200) | 12.8% | 11.6% | 10.0% | 12.2% | -16% | -0.01 |
+| Current signal (reference) | 33.3% | 16.0% | 4.5% | 24.5% | -22% | 1.63 |
+
+**Result: none passes; nothing changes.** No method beat the fund in all three periods with t ≥ 2.0. Value + momentum came closest (ahead in 2019-22 and 2023-26, 1.2 points behind since April 2024) but fell 62% at worst against the fund's 42%. Every stock-picking method that beat the fund over 2019-26 did so mainly in 2020-21 and fell behind in 2025, when the fund rose 54%. Market filters cut the worst fall sharply but cost return in 2023-26. Fund with the market filter earned more than holding the fund over 2019-26 (13.2% against 11.0%) with a far smaller worst fall (-16% against -42%), but less since 2023, and the difference is not significant.
