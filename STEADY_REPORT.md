@@ -156,3 +156,21 @@ Stage 2, only the always-run bad-news filter (Apr 2024 to Nov 2026, yearly):
 | Current signal (reference) | 33.3% | 16.0% | 4.5% | 24.5% | -22% | 1.63 |
 
 **Result: none passes; nothing changes.** No method beat the fund in all three periods with t ≥ 2.0. Value + momentum came closest (ahead in 2019-22 and 2023-26, 1.2 points behind since April 2024) but fell 62% at worst against the fund's 42%. Every stock-picking method that beat the fund over 2019-26 did so mainly in 2020-21 and fell behind in 2025, when the fund rose 54%. Market filters cut the worst fall sharply but cost return in 2023-26. Fund with the market filter earned more than holding the fund over 2019-26 (13.2% against 11.0%) with a far smaller worst fall (-16% against -42%), but less since 2023, and the difference is not significant.
+
+## V9: mixing the fund with the model (PREREGISTRATION_V9.md)
+
+Script `research/lab_v9.py`, results `research/v9_results.json`. Monthly rebalancing, 0.15% cost on the amount moved. Yearly return:
+
+| | 2019-26 | 2019-22 | 2023-26 | Apr 24 to Nov 26 | Worst fall |
+|---|---|---|---|---|---|
+| Fund | 11.0% | 4.9% | 17.6% | 14.7% | -42% |
+| Signal | 24.5% | 33.3% | 16.0% | 4.5% | -22% |
+| Steady list | 31.6% | 46.0% | 18.2% | 6.2% | -64% |
+| B1 50% fund, 50% signal | 18.1% | 19.1% | 17.1% | 9.8% | -29% |
+| **B2 70% fund, 30% signal** | **15.3%** | **13.4%** | **17.4%** | **11.8%** | **-34%** |
+| B3 50% fund, 50% steady | 21.9% | 25.4% | 18.4% | 10.9% | -52% |
+| B4 70% fund, 30% steady | 17.7% | 17.2% | 18.2% | 12.5% | -48% |
+| B5 50% fund, 25% each | 20.4% | 22.9% | 17.9% | 10.4% | -41% |
+| B6 30% fund, 35% each | 24.1% | 30.5% | 17.8% | 8.6% | -41% |
+
+**Result: B2 (70% fund, 30% signal) is the only mix that passes**, and only just: it trails the fund by 2.9 points a year since April 2024 against a 3-point limit. The mixes with the steady list fell further than the fund at worst; the others trailed the fund by more than 3 points since April 2024. The signal tab now shows B2 as the suggested split, with the signal's buy amounts scaled to its 30% share. The mix inherits the signal's selection bias.

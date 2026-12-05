@@ -78,20 +78,28 @@ function drawSig() {
   if (!g) return $("sig").replaceChildren(el("p", { class: "notice" }, "Phần này hiện sau lần cập nhật tới."));
   if (g.error) return $("sig").replaceChildren(el("p", { class: "notice" }, "Chưa tính được tín hiệu hôm nay (" + g.error + "). Lần cập nhật sau sẽ thử lại."));
   const m = money(), mk = g.market, ok = (v) => el("span", { class: "sig " + (v ? "up" : "down") }, v ? "✓" : "✗");
-  out.push(el("p", { class: "notice" }, "Chỉ theo dõi trên giấy. Khi thử 2023–2026, cách này lời khoảng 16% mỗi năm, vẫn thấp hơn quỹ E1VFVN30 (17,6%). Không phải lời khuyên đầu tư."));
+  const ms = m * 0.3, s0 = g.summary;
+  out.push(el("h2", {}, "Cách chia tiền đề xuất: 70% quỹ, 30% theo tín hiệu"),
+    el("p", {}, m ? `Với ${vnd(m)}: ${vnd(m * 0.7)} mua quỹ E1VFVN30 và giữ luôn; ${vnd(ms)} làm theo tín hiệu MUA/BÁN bên dưới. Đầu mỗi tháng chia lại cho đúng 70/30.`
+      : "70% số tiền mua quỹ E1VFVN30 và giữ luôn; 30% làm theo tín hiệu MUA/BÁN bên dưới. Đầu mỗi tháng chia lại cho đúng 70/30."),
+    table(["Cách đầu tư", "2019–2026", "2023–2026", "4/2024–11/2026", "Giảm nặng nhất 2019–2026"],
+      [["70% quỹ + 30% tín hiệu", "15,3%", "17,4%", "11,8%", "−34%"], ["Chỉ quỹ E1VFVN30", "11,0%", "17,6%", "14,7%", "−42%"], ["Chỉ tín hiệu", "24,5%", "16,0%", "4,5%", "−22%"]].map((r) => row(r))),
+    el("p", { class: "muted" }, "Lời mỗi năm. Chọn trong 6 cách trộn (V9 trong STEADY_REPORT.md), chỉ cách này đạt luật đặt trước: lời hơn quỹ cả giai đoạn 2019–2026, giảm ít hơn, gần đây thua quỹ không quá 3 điểm (vừa sát mức đó). Phần tín hiệu được chọn sau khi xem các năm này nên con số đẹp hơn thực tế."),
+    s0 ? el("p", {}, `Theo dõi thật từ ${s0.start}: cách trộn ${pc(0.7 * s0.fund + 0.3 * s0.model, 1)}, chỉ quỹ ${pc(s0.fund, 1)}, chỉ tín hiệu ${pc(s0.model, 1)}.`) : "",
+    el("p", { class: "notice" }, "Chỉ theo dõi trên giấy. Không phải lời khuyên đầu tư."));
   out.push(el("h2", {}, `Việc cần làm ở phiên kế tiếp (theo giá đóng cửa ${g.asof})`),
     el("p", {}, `Thị trường: VN-Index so với trung bình 200 phiên ${pc(mk.m200, 1)}, so với trung bình 50 phiên ${pc(mk.m50, 1)}, 20 phiên qua ${pc(mk.r20, 1)}. ` +
       (mk.ok ? "Thị trường khỏe: được mua mã mới, tiền chưa dùng để trong quỹ E1VFVN30." : "Thị trường yếu: không mua mã mới, tiền chưa dùng để tiền mặt (bán quỹ E1VFVN30 nếu đang giữ).")));
   const sells = g.held.filter((h) => h.action === "BÁN");
-  const acts = [...g.buy.map((b) => row([b.sym, el("span", { class: "sig up" }, "MUA"), f2(b.price), m ? vnd(m / 6) : "1/6 số tiền",
-      m ? Math.floor(m / 6 / (b.price * 1000)).toLocaleString("vi-VN") : "–", "Đủ cả 7 điều kiện"])),
+  const acts = [...g.buy.map((b) => row([b.sym, el("span", { class: "sig up" }, "MUA"), f2(b.price), m ? vnd(ms / 6) : "1/6 phần tín hiệu",
+      m ? Math.floor(ms / 6 / (b.price * 1000)).toLocaleString("vi-VN") : "–", "Đủ cả 7 điều kiện"])),
     ...sells.map((h) => row([h.sym, el("span", { class: "sig down" }, "BÁN"), f2(h.price), "Bán hết", "–", h.why.join("; ")]))];
   const fs = g.summary ? g.summary.infund : 0;
   if (mk.ok && g.summary && g.summary.cash > 0.01) acts.push(row(["E1VFVN30", el("span", { class: "sig up" }, "MUA quỹ"), f2(D.steady.fund.price), "Phần tiền chưa dùng", "–", "Thị trường khỏe"]));
   if (!mk.ok && fs > 0.01) acts.push(row(["E1VFVN30", el("span", { class: "sig down" }, "BÁN quỹ"), f2(D.steady.fund.price), "Bán hết quỹ", "–", "Thị trường yếu"]));
   out.push(acts.length ? table(["Mã", "Việc", "Giá tham khảo", "Số tiền", "Số cổ phiếu", "Lý do"], acts)
     : el("p", { class: "notice" }, "Không cần làm gì: không có mã mới đủ cả 7 điều kiện và không có mã nào phải bán."));
-  out.push(el("p", { class: "muted" }, "Mua và bán bằng lệnh ATC (giá đóng cửa) ở phiên kế tiếp. Mã đang ở giá trần thì không mua, đang ở giá sàn thì chưa bán. Mỗi mã 1/6 số tiền, tối đa 6 mã. Phần còn lại: để trong quỹ E1VFVN30 khi thị trường khỏe, tiền mặt khi thị trường yếu; cần tiền mua mã mới thì bán bớt quỹ. Mã đã mua giữ ít nhất 20 phiên; sau đó bán khi mất một điều kiện. Giá nghìn đồng."));
+  out.push(el("p", { class: "muted" }, "Mua và bán bằng lệnh ATC (giá đóng cửa) ở phiên kế tiếp. Mã đang ở giá trần thì không mua, đang ở giá sàn thì chưa bán. Mỗi mã 1/6 phần tiền dành cho tín hiệu (30% tổng), tối đa 6 mã. Phần còn lại: để trong quỹ E1VFVN30 khi thị trường khỏe, tiền mặt khi thị trường yếu; cần tiền mua mã mới thì bán bớt quỹ. Mã đã mua giữ ít nhất 20 phiên; sau đó bán khi mất một điều kiện. Giá nghìn đồng."));
   out.push(el("h2", {}, "Mã đang giữ (trên giấy)"), g.held.length ? table(["Mã", "Ngày mua", "Giá mua", "Giá hiện tại", "Lãi/lỗ sau phí", "Số phiên đã giữ", "Khuyên"],
     g.held.map((h) => row([h.sym, h.buy_date, f2(h.buy), f2(h.price), gain(h.pnl), String(h.age),
       h.action === "BÁN" ? el("span", { class: "sig down" }, "BÁN phiên tới") : h.left > 0 ? `GIỮ (ít nhất ${h.left} phiên nữa)` : "GIỮ (còn đủ điều kiện)"]))) : el("p", {}, "Chưa giữ mã nào."));
@@ -254,7 +262,7 @@ for (const b of document.querySelectorAll("nav button")) b.addEventListener("cli
 const fmt = () => { const m = money(); $("money").value = m ? m.toLocaleString("vi-VN") : ""; };
 try { $("money").value = localStorage.getItem("vnsa-money") || "10000000"; } catch { $("money").value = "10000000"; }
 fmt();
-$("money").addEventListener("input", () => { fmt(); try { localStorage.setItem("vnsa-money", String(money())); } catch { } if (D) drawPlan(); });
+$("money").addEventListener("input", () => { fmt(); try { localStorage.setItem("vnsa-money", String(money())); } catch { } if (D) { drawPlan(); drawSig(); } });
 $("q").addEventListener("input", draw); $("sector").addEventListener("change", draw);
 if (onPages) $("repo").href = `https://github.com/${OWNER}/${REPO}`;
 load().catch((e) => { $("meta").textContent = "Không tải được kết quả: " + e.message; });
