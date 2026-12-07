@@ -1,15 +1,6 @@
 name: daily-update
 on:
-  schedule:
-    # giờ VN 15:47, 17:13, 18:43, 20:23, 22:17 và 5:37, 7:07 sáng hôm sau: GitHub hay trễ hoặc bỏ lịch.
-    # Lần chạy đầu thành công là đủ, các lần sau tự bỏ qua (advisor/fresh.py).
-    - cron: "47 8 * * 1-5"
-    - cron: "13 10 * * 1-5"
-    - cron: "43 11 * * 1-5"
-    - cron: "23 13 * * 1-5"
-    - cron: "17 15 * * 1-5"
-    - cron: "37 22 * * 1-5"
-    - cron: "7 0 * * 2-6"
+  # Lịch tự động đã tắt theo ý chủ trang (7/12/2026): chỉ cập nhật khi chạy tay (scripts/auto_update.ps1 trên máy, hoặc Run workflow).
   workflow_dispatch: {}
   push:
     branches: [main]
