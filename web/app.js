@@ -78,14 +78,28 @@ function drawSig() {
   if (!g) return $("sig").replaceChildren(el("p", { class: "notice" }, "Phần này hiện sau lần cập nhật tới."));
   if (g.error) return $("sig").replaceChildren(el("p", { class: "notice" }, "Chưa tính được tín hiệu hôm nay (" + g.error + "). Lần cập nhật sau sẽ thử lại."));
   const m = money(), mk = g.market, ok = (v) => el("span", { class: "sig " + (v ? "up" : "down") }, v ? "✓" : "✗");
-  const ms = m * 0.3, s0 = g.summary;
-  out.push(el("h2", {}, "Cách chia tiền đề xuất: 70% quỹ, 30% theo tín hiệu"),
-    el("p", {}, m ? `Với ${vnd(m)}: ${vnd(m * 0.7)} mua quỹ E1VFVN30 và giữ luôn; ${vnd(ms)} làm theo tín hiệu MUA/BÁN bên dưới. Đầu mỗi tháng chia lại cho đúng 70/30.`
-      : "70% số tiền mua quỹ E1VFVN30 và giữ luôn; 30% làm theo tín hiệu MUA/BÁN bên dưới. Đầu mỗi tháng chia lại cho đúng 70/30."),
+  const ms = m * 0.3, x = D.steady.mix, mo = (s) => s.slice(5) + "/" + s.slice(0, 4);
+  const amt = (k, t) => m ? `${t} (${vnd(m * k)})` : t;
+  out.push(el("h2", {}, "Kế hoạch 70/30: khi nào mua, khi nào bán"),
+    table(["Phần tiền", "Khi nào MUA", "Khi nào BÁN"], [
+      [amt(0.7, "70%: quỹ E1VFVN30"), "Mua ngay khi bắt đầu. Sau đó chỉ mua thêm khi chia lại đầu tháng.", "Không bán vì thị trường xấu. Chỉ bán bớt khi chia lại đầu tháng."],
+      [amt(0.3, "30%: theo tín hiệu"), `Mua một mã khi đủ cả 7 điều kiện (bảng dưới). Mỗi mã 1/6 phần này${m ? ` (${vnd(ms / 6)})` : ""}, tối đa 6 mã. Thị trường khỏe mà chưa có mã: để tiền trong quỹ E1VFVN30.`,
+        "Bán một mã khi đã giữ ít nhất 20 phiên và mất một điều kiện. Thị trường yếu: bán phần quỹ của phần 30%, để tiền mặt."],
+      ["Chia lại 70/30", "Phiên đầu mỗi tháng: phần nào đang dưới mức thì mua thêm.", "Phiên đầu mỗi tháng: phần nào đang trên mức thì bán bớt."]].map((r) => row(r))),
+    el("p", { class: "muted" }, "Mọi lệnh đặt ATC (giá đóng cửa) ở phiên kế tiếp, sau khi bạn nhắn “update” vào buổi tối. Không mua mã đang ở giá trần, không bán mã đang ở giá sàn."));
+  if (x && !x.error) {
+    out.push(el("h3", {}, "Theo dõi thật cách 70/30 (trên giấy)"),
+      el("p", {}, `Từ ${x.start}: ${x.sessions} phiên. Đã chia lại: ${x.rebal.length ? x.rebal.join(", ") : "chưa"}. Hiện quỹ chiếm ${pc(x.w_fund, 1)}, phần tín hiệu ${pc(1 - x.w_fund, 1)}. ` +
+        (x.rebal_next ? "Phiên tới là phiên đầu tháng: chia lại 70/30." : "Lần chia lại tới: phiên đầu tháng sau.")),
+      table(["Cách", "Lời/lỗ từ đầu", "Giảm nặng nhất"], [["70% quỹ + 30% tín hiệu", gain(x.mix), pc(x.dd_mix, 1)], ["Chỉ quỹ E1VFVN30", gain(x.fund), pc(x.dd_fund, 1)], ["Chỉ tín hiệu", gain(x.sig), pc(x.dd_sig, 1)]].map((r) => row(r))),
+      table(["Tháng", "70/30", "Chỉ quỹ", "Chỉ tín hiệu"], x.months.slice().reverse().map((t) => row([mo(t.month), pc(t.mix, 1), pc(t.fund, 1), pc(t.sig, 1)]))),
+      el("p", { class: "notice" }, `Luật chấm đặt trước (PREREGISTRATION_LIVE_7030.md), mốc chính ở ${x.check_at} phiên (khoảng giữa tháng 6/2027; hiện ${x.sessions}/${x.check_at}). ` +
+        "Đạt khi: 70/30 lời không kém chỉ quỹ quá 1,5 điểm %, và giảm nặng nhất không sâu hơn quỹ. Không đạt thì chuyển 100% sang quỹ. Trước mốc đó, kết quả chỉ để xem, chưa kết luận được."));
+  }
+  out.push(el("h3", {}, "Kiểm định quá khứ của cách chia (lời mỗi năm)"),
     table(["Cách đầu tư", "2019–2026", "2023–2026", "4/2024–11/2026", "Giảm nặng nhất 2019–2026"],
       [["70% quỹ + 30% tín hiệu", "15,3%", "17,4%", "11,8%", "−34%"], ["Chỉ quỹ E1VFVN30", "11,0%", "17,6%", "14,7%", "−42%"], ["Chỉ tín hiệu", "24,5%", "16,0%", "4,5%", "−22%"]].map((r) => row(r))),
-    el("p", { class: "muted" }, "Lời mỗi năm. Chọn trong 6 cách trộn (V9 trong STEADY_REPORT.md), chỉ cách này đạt luật đặt trước: lời hơn quỹ cả giai đoạn 2019–2026, giảm ít hơn, gần đây thua quỹ không quá 3 điểm (vừa sát mức đó). Phần tín hiệu được chọn sau khi xem các năm này nên con số đẹp hơn thực tế."),
-    s0 ? el("p", {}, `Theo dõi thật từ ${s0.start}: cách trộn ${pc(0.7 * s0.fund + 0.3 * s0.model, 1)}, chỉ quỹ ${pc(s0.fund, 1)}, chỉ tín hiệu ${pc(s0.model, 1)}.`) : "",
+    el("p", { class: "muted" }, "Chọn trong 6 cách trộn (V9 trong STEADY_REPORT.md), chỉ cách này đạt luật đặt trước: lời hơn quỹ cả giai đoạn 2019–2026, giảm ít hơn, gần đây thua quỹ không quá 3 điểm (vừa sát mức đó). Phần tín hiệu được chọn sau khi xem các năm này nên con số đẹp hơn thực tế."),
     el("p", { class: "notice" }, "Chỉ theo dõi trên giấy. Không phải lời khuyên đầu tư."));
   out.push(el("h2", {}, `Việc cần làm ở phiên kế tiếp (theo giá đóng cửa ${g.asof})`),
     el("p", {}, `Thị trường: VN-Index so với trung bình 200 phiên ${pc(mk.m200, 1)}, so với trung bình 50 phiên ${pc(mk.m50, 1)}, 20 phiên qua ${pc(mk.r20, 1)}. ` +
@@ -97,6 +111,7 @@ function drawSig() {
   const fs = g.summary ? g.summary.infund : 0;
   if (mk.ok && g.summary && g.summary.cash > 0.01) acts.push(row(["E1VFVN30", el("span", { class: "sig up" }, "MUA quỹ"), f2(D.steady.fund.price), "Phần tiền chưa dùng", "–", "Thị trường khỏe"]));
   if (!mk.ok && fs > 0.01) acts.push(row(["E1VFVN30", el("span", { class: "sig down" }, "BÁN quỹ"), f2(D.steady.fund.price), "Bán hết quỹ", "–", "Thị trường yếu"]));
+  if (x && !x.error && x.rebal_next) acts.push(row(["Cả hai phần", el("span", { class: "sig up" }, "CHIA LẠI"), "–", m ? `Quỹ về ${vnd(m * 0.7)}, phần tín hiệu về ${vnd(ms)} (theo tổng tiền hiện có)` : "Quỹ về 70%, phần tín hiệu về 30%", "–", "Phiên đầu tháng"]));
   out.push(acts.length ? table(["Mã", "Việc", "Giá tham khảo", "Số tiền", "Số cổ phiếu", "Lý do"], acts)
     : el("p", { class: "notice" }, "Không cần làm gì: không có mã mới đủ cả 7 điều kiện và không có mã nào phải bán."));
   out.push(el("p", { class: "muted" }, "Mua và bán bằng lệnh ATC (giá đóng cửa) ở phiên kế tiếp. Mã đang ở giá trần thì không mua, đang ở giá sàn thì chưa bán. Mỗi mã 1/6 phần tiền dành cho tín hiệu (30% tổng), tối đa 6 mã. Phần còn lại: để trong quỹ E1VFVN30 khi thị trường khỏe, tiền mặt khi thị trường yếu; cần tiền mua mã mới thì bán bớt quỹ. Mã đã mua giữ ít nhất 20 phiên; sau đó bán khi mất một điều kiện. Giá nghìn đồng."));
